@@ -6,104 +6,49 @@
     <title>Game Klik Cepat!</title>
     
     <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        /* ... (Style yang sudah ada) ... */
+
+        #nameInputContainer {
+            margin-bottom: 20px;
+            padding: 10px;
+            border: 1px solid #00838f;
+            border-radius: 8px;
             display: flex;
             flex-direction: column;
-            justify-content: center;
             align-items: center;
-            min-height: 100vh;
-            margin: 0;
-            background-color: #e0f7fa;
-            color: #01579b;
         }
 
-        h1 {
-            color: #00838f;
-        }
-
-        #scoreBoard, #timer {
-            font-size: 1.5em;
-            margin: 10px;
-            font-weight: bold;
-        }
-        
-        /* Gaya baru untuk Input Nama dan Skor Tertinggi */
-        #playerNameInput {
-            padding: 10px;
-            margin-bottom: 20px;
-            border: 2px solid #00838f;
-            border-radius: 8px;
-            font-size: 1em;
-            text-align: center;
-        }
-
-        #highScoresContainer {
+        #leaderboardContainer {
             margin-top: 30px;
-            padding: 15px;
-            background-color: #fff;
+            width: 80%;
+            max-width: 400px;
+            padding: 20px;
+            background-color: #f4f8fb;
             border-radius: 10px;
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            width: 90%;
-            max-width: 350px;
-            text-align: left;
+        }
+
+        #leaderboardContainer h2 {
+            text-align: center;
+            color: #00838f;
+            margin-bottom: 15px;
         }
 
         #highScoresList {
-            list-style: none;
+            list-style-type: none;
             padding: 0;
         }
 
         #highScoresList li {
-            padding: 5px 0;
-            border-bottom: 1px dashed #cfd8dc;
+            padding: 8px 0;
+            border-bottom: 1px dotted #b2ebf2;
             display: flex;
             justify-content: space-between;
+            font-size: 1.1em;
         }
 
         #highScoresList li:last-child {
             border-bottom: none;
-        }
-
-        /* Gaya Tombol yang sudah ada */
-        #gameButton {
-            padding: 20px 40px;
-            font-size: 2em;
-            font-weight: bold;
-            cursor: pointer;
-            border: none;
-            border-radius: 12px;
-            background-color: #00bcd4; /* Biru muda */
-            color: white;
-            box-shadow: 0 5px #00838f; /* Bayangan ke bawah */
-            transition: all 0.1s;
-            pointer-events: none; /* Nonaktifkan klik awal sebelum game dimulai */
-        }
-
-        #gameButton:active {
-            box-shadow: 0 2px #00838f;
-            transform: translateY(3px); /* Efek tombol tertekan */
-        }
-
-        #gameButton.active {
-            pointer-events: auto; /* Aktifkan klik saat game berjalan */
-        }
-
-        #startButton {
-            padding: 15px 30px;
-            font-size: 1.2em;
-            margin-bottom: 20px;
-            background-color: #4caf50; /* Hijau */
-            color: white;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-        }
-
-        /* Tombol Mulai saat dinonaktifkan */
-        #startButton:disabled {
-            background-color: #a5d6a7;
-            cursor: not-allowed;
         }
     </style>
 </head>
@@ -111,7 +56,10 @@
 
     <h1>Game Klik Cepat!</h1>
     
-    <input type="text" id="playerNameInput" placeholder="Masukkan Nama Anda" maxlength="15">
+    <div id="nameInputContainer">
+        <label for="playerName">Masukkan Nama Anda:</label>
+        <input type="text" id="playerName" value="Pemain Anonim" required>
+    </div>
 
     <div id="scoreBoard">Skor: 0</div>
     <div id="timer">Waktu: 10 detik</div>
@@ -120,8 +68,8 @@
     
     <button id="gameButton">KLIK SAYA!</button>
 
-    <div id="highScoresContainer">
-        <h2>🏅 10 Skor Tertinggi</h2>
+    <div id="leaderboardContainer">
+        <h2>🏆 10 Besar Skor Tertinggi (Lokal)</h2>
         <ol id="highScoresList">
             </ol>
     </div>
