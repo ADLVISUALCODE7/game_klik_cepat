@@ -1,4 +1,4 @@
-// --- klik_game.js (Versi dengan High Score) ---
+// --- klik_game.js (Versi dengan Papan Skor dan Input Nama) ---
 
 // Objek untuk mengelola semua state dan elemen DOM
 const GameState = {
@@ -7,92 +7,78 @@ const GameState = {
     timerDisplay: document.getElementById('timer'),
     gameButton: document.getElementById('gameButton'),
     startButton: document.getElementById('startButton'),
-    playerNameInput: document.getElementById('playerNameInput'), // Elemen baru
-    highScoresList: document.getElementById('highScoresList'), // Elemen baru
+    nameInput: document.getElementById('playerName'),
+    leaderboardList: document.getElementById('highScoresList'),
 
     // 2. Variabel Game
     score: 0,
-    timeLeft: 10, 
-    gameInterval: null, 
+    timeLeft: 10,
+    gameInterval: null,
     isGameRunning: false,
-    HIGH_SCORES_KEY: 'quickClickHighScores' // Kunci untuk LocalStorage
+    
+    // Key untuk localStorage
+    STORAGE_KEY: 'quickClickHighScores' 
 };
 
-// --- Fungsi Pengelolaan Skor Tertinggi ---
+// --- Fungsi Pengelolaan Skor Tertinggi (LocalStorage) ---
 
 /**
- * Memuat skor tertinggi dari LocalStorage, atau mengembalikan array kosong.
- * @returns {Array<{name: string, score: number}>} Daftar skor.
+ * Mengambil array skor tertinggi dari localStorage.
+ * Mengembalikan array kosong jika belum ada data.
  */
-function loadHighScores() {
-    const scoresJSON = localStorage.getItem(GameState.HIGH_SCORES_KEY);
+function getHighScores() {
+    const scoresJSON = localStorage.getItem(GameState.STORAGE_KEY);
     return scoresJSON ? JSON.parse(scoresJSON) : [];
 }
 
 /**
- * Menyimpan skor baru jika masuk 10 besar.
+ * Menyimpan skor baru dan memperbarui daftar skor tertinggi.
+ * @param {string} name - Nama pemain.
+ * @param {number} score - Skor yang dicapai.
  */
-function saveScore() {
-    const playerName = GameState.playerNameInput.value || 'Pemain Anonim';
-    const newScore = {
-        name: playerName,
-        score: GameState.score
-    };
-
-    let highScores = loadHighScores();
+function saveHighScore(name, score) {
+    const highScores = getHighScores();
     
     // Tambahkan skor baru
-    highScores.push(newScore);
+    const newScoreEntry = { name, score, date: new Date().toLocaleString() };
+    highScores.push(newScoreEntry);
     
     // Urutkan dari skor tertinggi ke terendah
     highScores.sort((a, b) => b.score - a.score);
     
-    // Ambil hanya 10 skor teratas
-    highScores = highScores.slice(0, 10);
-
-    // Simpan kembali ke LocalStorage
-    localStorage.setItem(GameState.HIGH_SCORES_KEY, JSON.stringify(highScores));
+    // Ambil hanya 10 skor tertinggi
+    const top10Scores = highScores.slice(0, 10);
     
-    // Perbarui tampilan skor tertinggi
-    renderHighScores();
+    // Simpan kembali ke localStorage
+    localStorage.setItem(GameState.STORAGE_KEY, JSON.stringify(top10Scores));
+    
+    // Perbarui tampilan papan skor
+    displayHighScores(top10Scores);
 }
 
 /**
- * Menampilkan daftar 10 skor tertinggi ke DOM.
+ * Menampilkan daftar skor tertinggi ke elemen HTML.
+ * @param {Array<Object>} scores - Array skor tertinggi.
  */
-function renderHighScores() {
-    const highScores = loadHighScores();
-    GameState.highScoresList.innerHTML = ''; // Bersihkan daftar lama
-
-    if (highScores.length === 0) {
-        GameState.highScoresList.innerHTML = '<li>Belum ada skor yang tercatat.</li>';
-        return;
-    }
-
-    highScores.forEach((scoreData, index) => {
-        const listItem = document.createElement('li');
-        listItem.innerHTML = `
-            <strong>${index + 1}. ${scoreData.name}</strong> 
-            <span>${scoreData.score} klik</span>
+function displayHighScores(scores) {
+    GameState.leaderboardList.innerHTML = scores.map((entry, index) => {
+        return `
+            <li>
+                <span>${index + 1}. ${entry.name}</span>
+                <strong>${entry.score} klik</strong>
+            </li>
         `;
-        GameState.highScoresList.appendChild(listItem);
-    });
+    }).join('');
 }
 
 
 // --- Fungsi Logika Utama Game ---
 
-/**
- * Memperbarui tampilan skor dan waktu di DOM.
- */
 function updateDisplay() {
     GameState.scoreBoard.textContent = `Skor: ${GameState.score}`;
     GameState.timerDisplay.textContent = `Waktu: ${GameState.timeLeft} detik`;
 }
 
-/**
- * Fungsi yang dipanggil saat tombol KLIK SAYA diklik.
- */
 function handleGameClick() {
     if (GameState.isGameRunning) {
         GameState.score++;
@@ -100,34 +86,30 @@ function handleGameClick() {
     }
 }
 
-/**
- * Fungsi untuk memulai game.
- */
 function startGame() {
-    // --- Pengecekan Input Nama ---
-    const playerName = GameState.playerNameInput.value.trim();
-    if (!playerName) {
-        alert("Mohon masukkan nama Anda sebelum memulai game!");
-        GameState.playerNameInput.focus();
+    // Validasi Nama Pemain
+    const playerName = GameState.nameInput.value.trim();
+    if (playerName.length < 2) {
+        alert('Mohon masukkan nama Anda minimal 2 karakter sebelum memulai!');
+        GameState.nameInput.focus();
         return;
     }
     
-    if (GameState.isGameRunning) return; 
+    if (GameState.isGameRunning) return;
 
-    // Reset kondisi awal
+    // Reset dan atur kondisi awal
     GameState.score = 0;
     GameState.timeLeft = 10;
-    
     updateDisplay(); 
 
     // Update Status Game dan Kontrol Tombol
     GameState.isGameRunning = true;
     GameState.startButton.disabled = true;
     GameState.startButton.textContent = 'Game Sedang Berjalan...';
-    GameState.gameButton.classList.add('active'); 
-    GameState.playerNameInput.disabled = true; // Nonaktifkan input nama selama bermain
+    GameState.gameButton.classList.add('active'); // Aktifkan tombol klik
+    GameState.nameInput.disabled = true; // Kunci input nama saat game berjalan
     
-    // Set Interval untuk menghitung mundur waktu (Game Loop)
+    // Set Interval untuk menghitung mundur waktu
     GameState.gameInterval = setInterval(() => {
         GameState.timeLeft--;
         updateDisplay();
@@ -138,37 +120,36 @@ function startGame() {
     }, 1000); 
 }
 
-/**
- * Fungsi untuk mengakhiri permainan.
- */
 function endGame() {
-    // Hentikan timer
     clearInterval(GameState.gameInterval);
     
-    // Simpan skor baru dan perbarui daftar high score
-    saveScore();
-
     // Update Status Game dan Kontrol Tombol
     GameState.isGameRunning = false;
     GameState.startButton.disabled = false;
     GameState.startButton.textContent = 'Mulai Game';
-    GameState.gameButton.classList.remove('active'); 
-    GameState.playerNameInput.disabled = false; // Aktifkan input nama kembali
+    GameState.gameButton.classList.remove('active');
+    GameState.nameInput.disabled = false; // Buka kunci input nama
+    
+    // Dapatkan nama pemain saat ini
+    const playerName = GameState.nameInput.value;
+
+    // Simpan skor baru dan perbarui papan skor
+    saveHighScore(playerName, GameState.score);
     
     // Tampilkan hasil akhir
-    alert(`Waktu Habis! Skor Akhir Anda adalah: ${GameState.score} klik.`);
+    alert(`Waktu Habis, ${playerName}! Skor Akhir Anda adalah: ${GameState.score} klik.`);
 }
 
 /**
- * Fungsi inisialisasi untuk mengatur semua Event Listener.
+ * Fungsi inisialisasi untuk mengatur semua Event Listener dan memuat skor awal.
  */
 function initGame() {
-    // Pastikan display diatur ke nilai awal
+    // Tampilkan skor dan waktu awal
     updateDisplay(); 
     
-    // Muat dan tampilkan skor tertinggi saat halaman pertama kali dimuat
-    renderHighScores();
-
+    // Muat dan tampilkan skor tertinggi yang tersimpan di localStorage
+    displayHighScores(getHighScores());
+    
     // 1. Tombol Klik SAYA (Menambah skor)
     GameState.gameButton.addEventListener('click', handleGameClick);
 
